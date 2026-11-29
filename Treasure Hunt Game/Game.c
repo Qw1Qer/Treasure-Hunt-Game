@@ -10,7 +10,7 @@
 #define MAX_HP 3
 #define MAX_TURNS 40
 #define MAX_TREASURES 6
-#define TABLE "ID     | Player Name     | Treasures  | Lives  | Moves "
+#define TABLE "ID      | Player Name     | Treasures  | Lives  | Moves "
 #define LINE "--------------------------------------------------------"
 
 // Creating a player structure for conveniently passing arguments to functions
@@ -185,7 +185,7 @@ void checkTurn(char button, char hideField[ROWS][COLS], char field[ROWS][COLS], 
 	int targetX = player->x;
 	int targetY = player->y;
 
-	if (button == 'W' || button == 'S') {
+	if (button == 'W' || button == 'S') { // - determine the axis
 		targetY += action;
 	}
 	else {
@@ -214,7 +214,7 @@ void checkTurn(char button, char hideField[ROWS][COLS], char field[ROWS][COLS], 
 	if (cell == 'X') {
 		player->hp--;
 		hideField[targetY][targetX] = '.';
-		strcpy(gameMessage, "   Trap! -1 HP\n");
+		strcpy(gameMessage, "     Trap! -1 HP\n");
 	}
 	if (cell == 'T') {
 		player->treasures++;
@@ -230,7 +230,7 @@ void checkTurn(char button, char hideField[ROWS][COLS], char field[ROWS][COLS], 
 	player->turns--;
 }
 
-// Check finish function 
+// Game-over check function
 int checkFinish(Player* player) {
 	
 	if (player->hp <= 0) {
@@ -279,6 +279,7 @@ int Game(Player* player, char field[ROWS][COLS], char hideField[ROWS][COLS], int
 		if (gameMessage[0] != '\0') {
 			printf(INDENT "%s", gameMessage);
 		}
+		// Displaying player stats
 		printf(INDENT INDENT "| Your HP: %d |\n"
 			INDENT INDENT "| Treasures: %d / %d |\n"
 			INDENT INDENT "| Turns : %d |\n"
@@ -287,6 +288,7 @@ int Game(Player* player, char field[ROWS][COLS], char hideField[ROWS][COLS], int
 		printf("\nPlease make a turn (W,A,S,D) ");
 		scanf(" %c", &currentTurn);
 		gameMessage[0] = '\0';
+		// Checking the player's choice and executing the corresponding action
 		switch (currentTurn) {
 		case 's': 
 		case 'S':
@@ -325,24 +327,25 @@ int Game(Player* player, char field[ROWS][COLS], char hideField[ROWS][COLS], int
 	printf(INDENT "Treasures collected: %d/%d\n", player->treasures,MAX_TREASURES);
 	printf(INDENT "1.Start a new game\n");
 	printf(INDENT "2.Return to the main menu?\n");
-	printf(INDENT "Your choice: ");
+	// Action selection after the game phase
+	do {
+		printf(INDENT "Your choice: ");
+		scanf("%d", &choice);
+		switch (choice) {
+		case 1:
+			return 1;
+		case 2:
+			return 0;
+		default:
+			printf(INDENT "Invalid choice. Returning to main menu.\n");
 
-	if (scanf("%d", &choice) != 1) {
-		while (getchar() != '\n');
-		choice = 2; 
-	}
-
-	if (choice == 1) {
-		return 1;
-	}
-	else {
-		return 0;
-	}
+		}
+	} while (choice != 1 && choice != 2);
 }
 
 // -------------- Menu functions block ---------------
 
-
+// Function for skipping field elements in the file
 void skipFields(FILE* file) {
 	
 	char skipLine[100];
@@ -353,7 +356,7 @@ void skipFields(FILE* file) {
 
 }
 
-// All games list 
+// List of all saved games in the file
 void listAllGames() {
 	
 	FILE* file = fopen("saved_games.txt", "r");
@@ -369,11 +372,11 @@ void listAllGames() {
 	printf("\n"INDENT TABLE "\n");
 	printf(INDENT LINE"\n");
 
-	while (fscanf(file, "%d %49s %d %d %d %d %d ", &id, name, &x, &y, &hp, &treasures, &turns) == 7) {
+	while (fscanf(file, "%d %49s %d %d %d %d %d ", &id, name, &x, &y, &hp, &treasures, &turns) == 7) { // - read game data from the file and check validity
 		printf(INDENT"%-5d | %-15s | %-10d | %-6d | %-5d\n", id, name, treasures, hp, turns);
 		printf(INDENT LINE"\n");
 
-		skipFields(file);
+		skipFields(file); // - skip the field and hidden field lines 
 	}
 	fclose(file);
 	printf("\n");
@@ -388,6 +391,7 @@ void searchByPlayer() {
 	scanf("%49s", searchName);
 
 	FILE* file = fopen("saved_games.txt", "r");
+	
 	if (file == NULL) {
 		printf(INDENT "No saved games found.\n");
 		return;
@@ -429,19 +433,19 @@ void showSavedMap() {
 	char rowStr[100];
 
 	while (fscanf(file, "%d %49s %d %d %d %d %d ", &id, name, &x, &y, &hp, &treasures, &turns) == 7) {
-
+		// Check if the current game ID matches the search ID
 		if (id == searchId) {
 			found = 1;
 			printf("\n"INDENT "Player: %s | Position: (%d,%d) | Treasures: %d | Lives: %d | Moves: %d\n\n",
 				name, x, y, treasures, hp, turns);
-
+			// Displaying the field
 			for (int r = 0; r < ROWS; r++) {
 				fgets(rowStr, sizeof(rowStr), file);
 				printf(INDENT);
 				for (int col = 0; col < COLS; col++) printf(" %c ", rowStr[col]);
 				printf("\n");
 			}
-
+			// Skip the hidden field lines
 			for (int r = 0; r < ROWS; r++) fgets(rowStr, sizeof(rowStr), file);
 			break;
 		}
@@ -498,7 +502,7 @@ int loadGame() {
 		}
 	}
 	fclose(file);
-
+	// If the game was found, start the game loop
 	if (found) {
 		printf("\n" INDENT "Game loaded successfully!\n\n");
 		int playAgain = 1;
@@ -513,7 +517,7 @@ int loadGame() {
 	}
 }
 
-// Second part menu 
+// Function for displaying the save menu
 void saveMenu() {
 
 	system("cls");
@@ -561,7 +565,7 @@ void saveMenu() {
 		}
 	} while (choice != 5);
 }
-
+// Function for displaying the main menu
 void Menu() {
 
 	int choice;
@@ -573,7 +577,8 @@ void Menu() {
 		printf(INDENT "3. Exit the game\n");
 		printf(INDENT "------------\n");
 		printf(INDENT "Your choice: ");
-
+		
+		// Input validation for the menu choice
 		if (scanf("%d", &choice) != 1) {
 			while (getchar() != '\n');
 			choice = 0;
@@ -581,6 +586,7 @@ void Menu() {
 
 		switch (choice) {
 		case 1: {
+			// Start a new game if the player chooses option 1 at the end of the game 
 			int playAgain = 1;
 			while (playAgain == 1) {
 				Player player;
@@ -601,6 +607,7 @@ void Menu() {
 }
 
 int main() {
+	// Seed the random number generator with the current time
 	srand(time(NULL));
 	Menu();
 	return 0;
