@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Treasure Hunt Game/Treasure Hunt Game.vcxproj" Id="1a46ad33-fdbc-4137-b0a4-87d21e62ea45" />
+</Solution>
