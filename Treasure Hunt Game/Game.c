@@ -584,7 +584,7 @@ void saveMenu() {
 }
 // Function for displaying the main menu
 void Menu() {
-
+	
 	int choice;
 	
 	do {
@@ -617,6 +617,7 @@ void Menu() {
 		case 3:
 			break;
 		default:
+			system("cls");
 			printf(INDENT "Invalid choice. Try again.\n");
 		}
 	} while (choice != 3);
