@@ -346,7 +346,7 @@ int Game(Player* player, char field[ROWS][COLS], char hideField[ROWS][COLS], int
 		case 2:
 			return 0;
 		default:
-			printf(INDENT "Invalid choice. Returning to main menu.\n");
+			printf(INDENT "Invalid choice. Try again.\n");
 
 		}
 	} while (choice != 1 && choice != 2);
